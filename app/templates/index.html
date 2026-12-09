@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="workspace">
+  <aside class="nav" aria-label="Workspace navigation">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><div>SmartBuy <span>AI</span><small>Shopping workspace</small></div></div>
+    <button class="primary new" id="new-chat">＋ New conversation</button>
+    <nav class="navigation">
+      <button data-view="chat" aria-current="page">◫ <span>Assistant</span></button>
+      <button data-view="catalog">▦ <span>Product catalog</span></button>
+      <button data-view="wishlist">♡ <span>Wishlist</span></button>
+    </nav>
+    <div class="history">
+      <h2>Conversations</h2>
+      <ul id="conversations"></ul>
+    </div>
+    <button class="settings" id="settings" aria-haspopup="dialog">⚙ <span>Settings</span></button>
+  </aside>
+  <main class="main">
+    <header class="topbar"><h1 id="view-title">Shopping assistant</h1><span class="demo">Demonstration catalog</span></header>
+    <section id="chat-view" class="view">
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-content">
+          <section id="welcome" class="welcome">
+            <span class="hero-icon" aria-hidden="true">✦</span>
+            <h2>Find your next<br><em>great buy.</em></h2>
+            <p>Tell me what you need and what you want to spend. I’ll search the catalog, compare the details, and check your budget.</p>
+            <div class="suggestions" aria-label="Suggested shopping questions">
+              <button data-prompt="Find a laptop under ₹60,000 with 16 GB RAM for Python development."><span aria-hidden="true">⌘</span><strong>Laptops for coding</strong><small>16 GB RAM under ₹60,000</small></button>
+              <button data-prompt="Suggest in-stock smartphones under ₹25,000 with good battery life."><span aria-hidden="true">▯</span><strong>Smartphone picks</strong><small>Good battery under ₹25,000</small></button>
+              <button data-prompt="Find headphones with at least 30 hours of battery life."><span aria-hidden="true">◉</span><strong>Long-lasting headphones</strong><small>At least 30 hours of battery life</small></button>
+            </div>
+          </section>
+          <div id="messages" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="compose-area">
+        <form id="chat-form" class="composer">
+          <label class="sr-only" for="message">Shopping question</label>
+          <textarea id="message" placeholder="Ask about a product, budget, or comparison…" rows="2" maxlength="4000" required></textarea>
+          <button type="button" id="stop" hidden>Stop</button>
+          <button class="primary" id="send" type="submit">Send <span aria-hidden="true">↑</span></button>
+        </form>
+        <p>Prices, ratings, and stock are illustrative.</p>
+      </div>
+    </section>
+    {% include "catalog.html" %}
+    {% include "wishlist.html" %}
+  </main>
+  <aside class="activity" aria-label="Agent execution">
+    <header><h2>Agent activity</h2><span id="run-status" data-status="idle">Idle</span></header>
+    <dl class="metrics">
+      <div><dt>Iterations</dt><dd id="iterations">—</dd></div>
+      <div><dt>Tool calls</dt><dd id="tool-count">—</dd></div>
+      <div><dt>Elapsed</dt><dd id="elapsed">—</dd></div>
+      <div><dt>Tokens in / out</dt><dd id="tokens">—</dd></div>
+    </dl>
+    <p id="activity-empty">The tools and results will appear here when you send a question.</p>
+    <ol id="activity-list" aria-live="polite"></ol>
+  </aside>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="settings-dialog">
+  <div class="modal-title"><h2>Settings</h2><form method="dialog"><button aria-label="Close settings">×</button></form></div>
+  <label for="theme">Appearance</label>
+  <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  <p id="configuration"></p>
+</dialog>
+<dialog id="compare-dialog"><div class="modal-title"><h2>Product comparison</h2><form method="dialog"><button aria-label="Close comparison">×</button></form></div><div id="compare-content"></div></dialog>
+<dialog id="delete-dialog"><h2>Delete conversation?</h2><p>This permanently removes the messages and run history.</p><form method="dialog" class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="danger" value="delete">Delete conversation</button></form></dialog>
+<div id="compare-tray" hidden><span id="compare-count"></span><button id="clear-compare">Clear</button><button id="show-compare" class="primary">Compare products</button></div>
+{% endblock %}

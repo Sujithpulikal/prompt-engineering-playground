@@ -1,0 +1,12 @@
+services:
+  smartbuy:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/smartbuy.db
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - smartbuy-data:/app/data
+volumes:
+  smartbuy-data:

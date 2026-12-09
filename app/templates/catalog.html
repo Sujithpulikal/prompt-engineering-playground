@@ -1,0 +1,13 @@
+<section id="catalog-view" class="view browse" hidden>
+  <form id="filters" class="filters">
+    <label>Search <input name="keyword" type="search" placeholder="Product or brand" maxlength="100"></label>
+    <label>Category <select name="category" id="categories"><option value="">All categories</option></select></label>
+    <label>Maximum price (₹) <input name="max_price" type="number" min="0" max="1000000000" placeholder="Any price"></label>
+    <label>Sort <select name="sort_by"><option value="price_asc">Lowest price</option><option value="price_desc">Highest price</option><option value="rating">Highest rated</option></select></label>
+    <label class="checkbox"><input name="in_stock_only" type="checkbox" value="true"> In stock only</label>
+    <button class="primary" type="submit">Apply filters</button>
+  </form>
+  <p id="catalog-status" role="status"></p>
+  <div id="catalog-products" class="cards"></div>
+  <div class="pagination"><button id="previous-page">Previous</button><span id="current-page"></span><button id="next-page">Next</button></div>
+</section>

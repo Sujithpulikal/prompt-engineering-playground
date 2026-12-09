@@ -1,0 +1,27 @@
+@media (max-width: 1150px) {
+  .workspace { grid-template-columns: 190px minmax(0, 1fr) 220px; }
+  .nav, .activity { padding: 18px 12px; }
+}
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: 175px minmax(0, 1fr); }
+  .nav { grid-row: span 2; }
+  .main { height: 80dvh; min-height: 460px; }
+  .activity { grid-column: 2; height: auto; max-height: 40vh; border-top: 1px solid var(--line); border-left: 0; }
+  .metrics { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 580px) {
+  .workspace { display: block; }
+  .nav { border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .navigation { display: flex; flex-wrap: wrap; grid-column: 1 / -1; }
+  .history { grid-column: 1 / -1; }
+  .history ul { max-height: 82px; }
+  .settings { grid-column: 1 / -1; justify-self: start; }
+  .main { height: min(77dvh, 800px); min-height: 495px; }
+  .suggestions { grid-template-columns: 1fr; }
+  .suggestions button { grid-template-columns: auto 1fr; align-items: center; }
+  .suggestions small { grid-column: 2; }
+  .welcome h2 { font-size: 52px; }
+  .topbar { padding-inline: 14px; }
+  .filters label { max-width: 100%; }
+  .browse { padding: 15px; }
+}
