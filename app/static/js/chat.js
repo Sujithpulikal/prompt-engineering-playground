@@ -155,7 +155,11 @@ async function submit(input) {
       const data = event.data;
       const label = toolLabels[data.tool] || "Catalog tool";
       switch (event.event_type) {
-        case "run_started": started = true; setConversation(data.conversation_id); addStep("Processing your request"); break;
+        case "run_started":
+          started = true;
+          setConversation(data.conversation_id);
+          addStep(data.model_name === "local" ? "Direct reply" : "Processing your request");
+          break;
         case "model_requested": byId("iterations").textContent = data.iteration; break;
         case "model_completed": updateTokens(data); break;
         case "tool_selected": byId("tool-count").textContent = data.tool_calls; break;
@@ -217,7 +221,7 @@ byId("settings").addEventListener("click", async () => {
     const response = await fetch("/ready");
     const config = await response.json();
     status.textContent = config.gemini_configured ? `Configured model: ${config.model}`
-      : "Add GEMINI_API_KEY to .env and restart to enable chat.";
+      : "Add GEMINI_API_KEY to .env and restart to enable shopping recommendations.";
   } catch (error) { status.textContent = error.message; }
 });
 

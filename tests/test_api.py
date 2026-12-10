@@ -29,6 +29,10 @@ def test_dashboard_catalog_health_and_wishlist(factory):
             assert (await client.delete("/api/wishlist/1")).status_code == 204
             assert (await client.get("/api/wishlist")).json() == []
             assert (await client.post("/api/chat", json={"message": "   "})).status_code == 422
-            missing = (await client.post("/api/chat", json={"message": "Hello"})).json()
+            greeting = (await client.post("/api/chat", json={"message": "Hello"})).json()
+            assert greeting["answer"]["text"].startswith("Hi!")
+            assert greeting["run"]["status"] == "completed"
+            assert greeting["run"]["total_iterations"] == greeting["run"]["total_tool_calls"] == 0
+            missing = (await client.post("/api/chat", json={"message": "Find a laptop"})).json()
             assert missing["run"]["status"] == "failed" and "GEMINI_API_KEY" in missing["answer"]["text"]
     asyncio.run(exercise())

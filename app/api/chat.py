@@ -14,8 +14,8 @@ router = APIRouter(prefix="/api/chat", tags=["chat"])
 @router.post("", response_model=ChatResponse)
 async def chat(body: ChatRequest, request: Request, visitor: Visitor):
     service = request.app.state.chat
-    metrics, history = await run_in_threadpool(service.begin, body, visitor)
-    task = asyncio.create_task(service.run(metrics, history, request.state.request_id, lambda event: None))
+    metrics, history, reply = await run_in_threadpool(service.begin, body, visitor)
+    task = asyncio.create_task(service.run(metrics, history, reply, request.state.request_id, lambda event: None))
 
     async def wait_for_disconnect():
         while (await request.receive())["type"] != "http.disconnect":
@@ -38,11 +38,11 @@ async def chat(body: ChatRequest, request: Request, visitor: Visitor):
 @router.post("/stream")
 async def stream_chat(body: ChatRequest, request: Request, visitor: Visitor):
     service = request.app.state.chat
-    metrics, history = await run_in_threadpool(service.begin, body, visitor)
+    metrics, history, reply = await run_in_threadpool(service.begin, body, visitor)
 
     async def stream():
         queue = asyncio.Queue()
-        task = asyncio.create_task(service.run(metrics, history, request.state.request_id, queue.put_nowait))
+        task = asyncio.create_task(service.run(metrics, history, reply, request.state.request_id, queue.put_nowait))
         task.add_done_callback(lambda _: queue.put_nowait(None))
         try:
             while True:

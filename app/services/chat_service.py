@@ -11,12 +11,13 @@ from app.agent.events import emitter
 from app.agent.gemini_client import AgentError
 from app.agent.guardrails import verify_answer
 from app.agent.loop import run_agent
-from app.agent.tool_registry import TOOLS
 from app.agent.memory import recent_messages
+from app.agent.tool_registry import TOOLS
 from app.database.models import AgentRun, Conversation, Message, ToolExecution
 from app.schemas.agent import FinalAnswer, RunMetrics
 from app.schemas.chat import ChatResponse
 from app.services.conversation_service import create, reserve
+from app.services.quick_replies import quick_reply
 from app.utils.logger import log
 from app.utils.timer import elapsed_ms
 
@@ -28,6 +29,7 @@ class ChatService:
         self.gateway = gateway
 
     def begin(self, request, visitor):
+        reply = quick_reply(request.message)
         with self.sessions.begin() as session:
             run_id = uuid4().hex
             conversation_id = request.conversation_id or create(session, visitor, request.message[:65]).id
@@ -35,12 +37,14 @@ class ChatService:
             if conversation.title == "New conversation":
                 conversation.title = request.message[:65]
             session.add(Message(conversation_id=conversation_id, role="user", content=request.message))
-            session.flush()
-            run = AgentRun(id=run_id, conversation_id=conversation_id, status="running", model_name=self.settings.gemini_model)
+            model_name = self.settings.gemini_model if reply is None else "local"
+            run = AgentRun(id=run_id, conversation_id=conversation_id, status="running", model_name=model_name)
             session.add(run)
             session.flush()
-            return RunMetrics.model_validate(run), recent_messages(
-                session, conversation_id, self.settings.max_history_messages)
+            history = []
+            if reply is None:
+                history = recent_messages(session, conversation_id, self.settings.max_history_messages)
+            return RunMetrics.model_validate(run), history, reply
 
     def execute(self, run_id, name, arguments):
         with self.sessions() as session:
@@ -70,7 +74,7 @@ class ChatService:
                     session.add(Message(conversation_id=conversation.id, role="assistant", content=answer.text,
                                         details=answer.model_dump(mode="json")))
 
-    async def run(self, metrics, history, request_id, publish) -> ChatResponse:
+    async def run(self, metrics, history, reply, request_id, publish) -> ChatResponse:
         started = monotonic()
         emit_event = emitter(metrics.id, publish)
 
@@ -88,11 +92,14 @@ class ChatService:
         emit("run_started", conversation_id=metrics.conversation_id, model_name=metrics.model_name)
         answer = None
         try:
-            async with asyncio.timeout(self.settings.agent_timeout):
-                answer = await run_agent(
-                    self.settings, self.gateway, history, metrics, emit,
-                    partial(run_in_threadpool, self.execute, metrics.id),
-                    partial(run_in_threadpool, self.validate))
+            if reply is None:
+                async with asyncio.timeout(self.settings.agent_timeout):
+                    answer = await run_agent(
+                        self.settings, self.gateway, history, metrics, emit,
+                        partial(run_in_threadpool, self.execute, metrics.id),
+                        partial(run_in_threadpool, self.validate))
+            else:
+                answer = FinalAnswer(text=reply)
             metrics.status = "completed"
         except (AgentError, TimeoutError) as error:
             metrics.status = "failed"
